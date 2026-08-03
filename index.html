@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Galaxy of Love — Generador</title>
+  <style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;background:#0b0b0f;color:#fff;font-family:Arial,Helvetica,sans-serif} .box{background:#0f1220;padding:20px;border-radius:10px;box-shadow:0 6px 30px rgba(0,0,0,0.6);width:680px;max-width:94%} button{background:#0949f0;color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600}.muted{color:#9aa3c7;font-size:14px;margin-top:8px}</style>
+</head>
+<body>
+  <div class="box">
+    <h3 style="margin-top:0">Generador de enlace y descarga</h3>
+    <p>Este archivo extrae la página "Galaxy of Love" desde el README y la muestra aquí.</p>
+    <div style="margin-bottom:12px;">
+      <button id="load">Cargar página</button>
+    </div>
+    <div id="status" class="muted">Esperando acción...</div>
+  </div>
+
+  <script>
+    async function loadFromReadme() {
+      const status = document.getElementById('status');
+      status.textContent = 'Descargando README...';
+      try {
+        const rawUrl = 'https://raw.githubusercontent.com/adrianmarcial98-hash/Ros/main/README.md';
+        const res = await fetch(rawUrl);
+        if (!res.ok) throw new Error('Error al obtener README: ' + res.status);
+        const text = await res.text();
+        // Buscar la cadena htmlContent = `...`
+        const match = text.match(/const\s+htmlContent\s*=\s*`([\s\S]*?)`/m);
+        if (!match) {
+          status.textContent = 'No se encontró htmlContent en README.md';
+          return;
+        }
+        let html = match[1];
+        // Des-escapar posibles <\/script>
+        html = html.replace(/<\\/script>/g, '</script>');
+        // Cargar la página reemplazando el documento actual
+        status.textContent = 'Cargando página...';
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (err) {
+        status.textContent = 'Error: ' + err.message;
+        console.error(err);
+      }
+    }
+    document.getElementById('load').addEventListener('click', loadFromReadme);
+  </script>
+</body>
+</html>
